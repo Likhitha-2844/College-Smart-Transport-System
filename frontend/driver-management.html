@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Driver Management</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background-color: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 7px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: #222;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #eee;
+        }
+
+        #message {
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>College Smart Transport</h1>
+
+    <h2>Driver Management</h2>
+
+
+    <div class="card">
+
+        <h2>Add Driver</h2>
+
+        <input
+            type="text"
+            id="driverId"
+            placeholder="Driver ID">
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Driver Name">
+
+        <input
+            type="text"
+            id="phone"
+            placeholder="Phone Number">
+
+        <input
+            type="text"
+            id="licenseNumber"
+            placeholder="License Number">
+
+        <input
+            type="text"
+            id="assignedBus"
+            placeholder="Assigned Bus">
+
+        <input
+            type="text"
+            id="assignedRoute"
+            placeholder="Assigned Route">
+
+        <br>
+
+        <button onclick="addDriver()">
+            Add Driver
+        </button>
+
+        <p id="message"></p>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Registered Drivers</h2>
+
+        <button onclick="loadDrivers()">
+            Refresh Driver List
+        </button>
+
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>Driver ID</th>
+
+                    <th>Name</th>
+
+                    <th>Phone</th>
+
+                    <th>License Number</th>
+
+                    <th>Assigned Bus</th>
+
+                    <th>Assigned Route</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="driverTable"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function addDriver() {
+
+    const driver = {
+
+        driverId:
+            document.getElementById("driverId").value,
+
+        name:
+            document.getElementById("name").value,
+
+        phone:
+            document.getElementById("phone").value,
+
+        licenseNumber:
+            document.getElementById("licenseNumber").value,
+
+        assignedBus:
+            document.getElementById("assignedBus").value,
+
+        assignedRoute:
+            document.getElementById("assignedRoute").value
+
+    };
+
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8080/api/drivers",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(driver)
+            }
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error("Failed to add driver");
+
+        }
+
+
+        await response.json();
+
+
+        document.getElementById("message").innerText =
+            "Driver added successfully!";
+
+
+        document.getElementById("driverId").value = "";
+        document.getElementById("name").value = "";
+        document.getElementById("phone").value = "";
+        document.getElementById("licenseNumber").value = "";
+        document.getElementById("assignedBus").value = "";
+        document.getElementById("assignedRoute").value = "";
+
+
+        loadDrivers();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById("message").innerText =
+            "Unable to add driver.";
+
+    }
+
+}
+
+
+async function loadDrivers() {
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8080/api/drivers"
+        );
+
+
+        const drivers =
+            await response.json();
+
+
+        const table =
+            document.getElementById("driverTable");
+
+
+        table.innerHTML = "";
+
+
+        drivers.forEach(function(driver) {
+
+            const row =
+                document.createElement("tr");
+
+
+            row.innerHTML = `
+
+                <td>${driver.id}</td>
+
+                <td>${driver.driverId}</td>
+
+                <td>${driver.name}</td>
+
+                <td>${driver.phone}</td>
+
+                <td>${driver.licenseNumber}</td>
+
+                <td>${driver.assignedBus}</td>
+
+                <td>${driver.assignedRoute}</td>
+
+            `;
+
+
+            table.appendChild(row);
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+loadDrivers();
+
+</script>
+
+</body>
+
+</html>

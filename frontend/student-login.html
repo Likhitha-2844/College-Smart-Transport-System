@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Student Login</title>
+
+</head>
+
+<body>
+
+    <h1>College Smart Transport</h1>
+
+    <h2>Student Login</h2>
+
+    <label>Student ID:</label>
+
+    <input type="text" id="studentId">
+
+    <br><br>
+
+    <label>Password:</label>
+
+    <input type="password" id="password">
+
+    <br><br>
+
+    <button onclick="loginStudent()">Login</button>
+
+    <p id="message"></p>
+
+
+    <script>
+
+        async function loginStudent() {
+
+            const studentId =
+                document.getElementById("studentId").value;
+
+            const password =
+                document.getElementById("password").value;
+
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:8080/api/students/login",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            studentId: studentId,
+                            password: password
+                        })
+                    }
+                );
+
+
+                const result = await response.text();
+
+
+                if (result.startsWith("Login successful")) {
+
+                    // Save logged-in student ID
+                    localStorage.setItem(
+                        "studentId",
+                        studentId
+                    );
+
+                    // Open student bus pass
+                    window.location.href =
+                        "student-pass.html";
+
+                } else {
+
+                    document.getElementById("message").innerText =
+                        result;
+
+                }
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                document.getElementById("message").innerText =
+                    "Unable to connect to server.";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

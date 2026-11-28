@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bus Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        .card {
+            background-color: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 7px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: #222;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #444;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #eee;
+        }
+
+        #message {
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: #e5e7eb;
+            height: 18px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 18px;
+            background: #2563eb;
+            border-radius: 10px;
+        }
+
+        .report-note {
+            color: #555;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .occupancy-heading {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .percentage {
+            font-weight: bold;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 700px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>College Smart Transport</h1>
+    <h2>Bus Management</h2>
+
+    <!-- ADD BUS -->
+    <div class="card">
+
+        <h2>Add Bus</h2>
+
+        <input type="text" id="busNumber" placeholder="Bus Number">
+        <input type="text" id="driverName" placeholder="Driver Name">
+        <input type="text" id="driverPhone" placeholder="Driver Phone">
+        <input type="text" id="routeName" placeholder="Route Name">
+        <input type="text" id="startPoint" placeholder="Start Point">
+        <input type="text" id="endPoint" placeholder="End Point">
+        <input type="text" id="departureTime" placeholder="Departure Time">
+        <input type="number" id="capacity" placeholder="Bus Capacity">
+
+        <br>
+
+        <button onclick="addBus()">Add Bus</button>
+
+        <p id="message"></p>
+
+    </div>
+
+    <!-- REGISTERED BUSES -->
+    <div class="card">
+
+        <h2>Registered Buses</h2>
+
+        <button onclick="loadBuses()">Refresh Bus List</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Bus Number</th>
+                    <th>Driver</th>
+                    <th>Driver Phone</th>
+                    <th>Route</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Departure</th>
+                    <th>Capacity</th>
+                </tr>
+            </thead>
+
+            <tbody id="busTable"></tbody>
+        </table>
+
+    </div>
+
+    <!-- BUS OCCUPANCY REPORT -->
+    <div class="card">
+
+        <h2 class="occupancy-heading">
+            Bus Capacity & Occupancy Report
+        </h2>
+
+        <button onclick="loadOccupancy()">
+            Refresh Occupancy Report
+        </button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Bus Number</th>
+                    <th>Route</th>
+                    <th>Capacity</th>
+                    <th>Boarded</th>
+                    <th>Available Seats</th>
+                    <th>Occupancy</th>
+                </tr>
+            </thead>
+
+            <tbody id="occupancyTable"></tbody>
+        </table>
+
+        <p class="report-note">
+            Occupancy is calculated from recorded boarding events.
+            It is a boarding count report and not a real-time passenger count.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+async function addBus() {
+
+    const bus = {
+        busNumber: document.getElementById("busNumber").value,
+        driverName: document.getElementById("driverName").value,
+        driverPhone: document.getElementById("driverPhone").value,
+        routeName: document.getElementById("routeName").value,
+        startPoint: document.getElementById("startPoint").value,
+        endPoint: document.getElementById("endPoint").value,
+        departureTime: document.getElementById("departureTime").value,
+        capacity: Number(document.getElementById("capacity").value)
+    };
+
+    try {
+
+        const response = await fetch("http://localhost:8080/api/buses", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(bus)
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to add bus");
+        }
+
+        await response.json();
+
+        document.getElementById("message").innerText =
+            "Bus added successfully!";
+
+        document.getElementById("busNumber").value = "";
+        document.getElementById("driverName").value = "";
+        document.getElementById("driverPhone").value = "";
+        document.getElementById("routeName").value = "";
+        document.getElementById("startPoint").value = "";
+        document.getElementById("endPoint").value = "";
+        document.getElementById("departureTime").value = "";
+        document.getElementById("capacity").value = "";
+
+        loadBuses();
+        loadOccupancy();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById("message").innerText =
+            "Unable to add bus.";
+
+    }
+
+}
+
+
+async function loadBuses() {
+
+    try {
+
+        const response = await fetch("http://localhost:8080/api/buses");
+
+        if (!response.ok) {
+            throw new Error("Unable to load buses");
+        }
+
+        const buses = await response.json();
+
+        const table = document.getElementById("busTable");
+
+        table.innerHTML = "";
+
+        buses.forEach(function(bus) {
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${bus.id}</td>
+                <td>${bus.busNumber}</td>
+                <td>${bus.driverName}</td>
+                <td>${bus.driverPhone}</td>
+                <td>${bus.routeName}</td>
+                <td>${bus.startPoint}</td>
+                <td>${bus.endPoint}</td>
+                <td>${bus.departureTime}</td>
+                <td>${bus.capacity}</td>
+            `;
+
+            table.appendChild(row);
+
+        });
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+async function loadOccupancy() {
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8080/api/buses/occupancy"
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load occupancy report");
+        }
+
+        const report = await response.json();
+
+        const table = document.getElementById("occupancyTable");
+
+        table.innerHTML = "";
+
+        report.forEach(function(bus) {
+
+            const row = document.createElement("tr");
+
+            const percentage = Math.min(
+                100,
+                Math.max(0, Number(bus.occupancyPercentage))
+            );
+
+            row.innerHTML = `
+                <td>${bus.busNumber}</td>
+                <td>${bus.routeName}</td>
+                <td>${bus.capacity}</td>
+                <td>${bus.boarded}</td>
+                <td>${bus.availableSeats}</td>
+                <td>
+                    <div class="progress-container">
+                        <div class="progress-bar"
+                             style="width:${percentage}%">
+                        </div>
+                    </div>
+                    <div class="percentage">
+                        ${bus.occupancyPercentage}%
+                    </div>
+                </td>
+            `;
+
+            table.appendChild(row);
+
+        });
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById("occupancyTable").innerHTML =
+            "<tr><td colspan='6'>Unable to load occupancy report.</td></tr>";
+
+    }
+
+}
+
+
+loadBuses();
+loadOccupancy();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - College Smart Transport</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #1e3a8a;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .card a:hover {
+            background: #1d4ed8;
+        }
+
+        .logout {
+            background: #dc2626;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>College Smart Transport System</h1>
+    <h2>Admin Dashboard</h2>
+    <p id="welcome"></p>
+    <button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Students</h3>
+            <p>Manage registered students.</p>
+            <a href="student-management.html">Manage Students</a>
+        </div>
+
+        <div class="card">
+            <h3>Drivers</h3>
+            <p>Manage bus drivers.</p>
+            <a href="driver-management.html">Manage Drivers</a>
+        </div>
+
+        <div class="card">
+            <h3>Buses</h3>
+            <p>Manage buses and occupancy.</p>
+            <a href="bus-management.html">Manage Buses</a>
+        </div>
+
+        <div class="card">
+            <h3>Routes</h3>
+            <p>Manage transport routes.</p>
+            <a href="route-management.html">Manage Routes</a>
+        </div>
+
+        <div class="card">
+            <h3>Payments</h3>
+            <p>View payments and payment alerts.</p>
+            <a href="payment-management.html">Manage Payments</a>
+        </div>
+
+        <div class="card">
+            <h3>Bus Passes</h3>
+            <p>View and manage student bus passes.</p>
+            <a href="bus-pass-management.html">Manage Bus Passes</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const adminUsername = localStorage.getItem("adminUsername");
+
+    if (!adminUsername) {
+        window.location.href = "admin-login.html";
+    }
+
+    document.getElementById("welcome").innerText =
+        "Welcome, " + (adminUsername || "Admin");
+
+    function logout() {
+        localStorage.removeItem("adminUsername");
+        window.location.href = "admin-login.html";
+    }
+
+</script>
+
+</body>
+</html>

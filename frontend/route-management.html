@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Route Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .form-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #125aa0;
+        }
+
+        .route-card {
+            background: white;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px #ccc;
+        }
+
+        .route-card h3 {
+            margin-top: 0;
+            color: #1976d2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🛣️ Route Management</h1>
+
+    <div class="form-box">
+
+        <h2>Add New Route</h2>
+
+        <input type="text" id="routeName" placeholder="Route Name">
+
+        <input type="text" id="routeNumber" placeholder="Route Number">
+
+        <input type="text" id="startPoint" placeholder="Start Point">
+
+        <input type="text" id="endPoint" placeholder="End Point">
+
+        <input type="text" id="stops"
+               placeholder="Stops (Example: Kolar, Chickballapur, College)">
+
+        <input type="text" id="departureTime"
+               placeholder="Departure Time">
+
+        <input type="text" id="arrivalTime"
+               placeholder="Arrival Time">
+
+        <button onclick="addRoute()">Add Route</button>
+
+    </div>
+
+    <div class="form-box">
+
+        <h2>Available Routes</h2>
+
+        <div id="routeList"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_URL = "http://localhost:8080/api/routes";
+
+
+function addRoute() {
+
+    const route = {
+
+        routeName: document.getElementById("routeName").value,
+
+        routeNumber: document.getElementById("routeNumber").value,
+
+        startPoint: document.getElementById("startPoint").value,
+
+        endPoint: document.getElementById("endPoint").value,
+
+        stops: document.getElementById("stops").value,
+
+        departureTime: document.getElementById("departureTime").value,
+
+        arrivalTime: document.getElementById("arrivalTime").value
+    };
+
+
+    fetch(API_URL, {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(route)
+
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        alert("Route added successfully!");
+
+        clearForm();
+
+        loadRoutes();
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+        alert("Unable to add route.");
+
+    });
+
+}
+
+
+function loadRoutes() {
+
+    fetch(API_URL)
+
+    .then(response => response.json())
+
+    .then(routes => {
+
+        const routeList = document.getElementById("routeList");
+
+        routeList.innerHTML = "";
+
+        routes.forEach(route => {
+
+            routeList.innerHTML += `
+
+                <div class="route-card">
+
+                    <h3>${route.routeName}</h3>
+
+                    <p><b>Route Number:</b> ${route.routeNumber}</p>
+
+                    <p><b>From:</b> ${route.startPoint}</p>
+
+                    <p><b>To:</b> ${route.endPoint}</p>
+
+                    <p><b>Stops:</b> ${route.stops}</p>
+
+                    <p><b>Departure:</b> ${route.departureTime}</p>
+
+                    <p><b>Arrival:</b> ${route.arrivalTime}</p>
+
+                </div>
+
+            `;
+
+        });
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+    });
+
+}
+
+
+function clearForm() {
+
+    document.getElementById("routeName").value = "";
+
+    document.getElementById("routeNumber").value = "";
+
+    document.getElementById("startPoint").value = "";
+
+    document.getElementById("endPoint").value = "";
+
+    document.getElementById("stops").value = "";
+
+    document.getElementById("departureTime").value = "";
+
+    document.getElementById("arrivalTime").value = "";
+
+}
+
+
+loadRoutes();
+
+</script>
+
+</body>
+</html>

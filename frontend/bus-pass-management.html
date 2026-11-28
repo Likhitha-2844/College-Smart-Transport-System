@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Pass Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #173b68;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .pass-card {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+            background: #fff;
+        }
+
+        .details {
+            flex: 1;
+            min-width: 230px;
+        }
+
+        .details p {
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .qr {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+        }
+
+        .status {
+            color: #16803d;
+            font-weight: bold;
+        }
+
+        .inactive {
+            color: #c62828;
+        }
+
+        button {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #125aa0;
+        }
+
+        .message {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>🎫 Bus Pass Management</h1>
+
+    <div class="panel">
+        <button onclick="loadPasses()">Refresh Bus Passes</button>
+        <div id="passList" class="message">Loading bus passes...</div>
+    </div>
+
+</div>
+
+<script>
+    const API_URL = "http://localhost:8080/api/buspasses";
+
+    async function loadPasses() {
+        const passList = document.getElementById("passList");
+        passList.innerHTML = "Loading bus passes...";
+
+        try {
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error("Server returned " + response.status);
+            }
+
+            const passes = await response.json();
+            passList.innerHTML = "";
+
+            if (passes.length === 0) {
+                passList.innerHTML = "No bus passes found.";
+                return;
+            }
+
+            passes.forEach(pass => {
+                const card = document.createElement("div");
+                card.className = "pass-card";
+
+                const details = document.createElement("div");
+                details.className = "details";
+
+                const heading = document.createElement("h3");
+                heading.textContent = pass.passNumber || "Bus Pass";
+                details.appendChild(heading);
+
+                const fields = [
+                    ["Student ID", pass.studentId],
+                    ["Student Name", pass.studentName],
+                    ["Bus Number", pass.busNumber],
+                    ["Route", pass.routeName],
+                    ["Valid From", pass.validFrom],
+                    ["Valid Until", pass.validUntil],
+                    ["Payment Status", pass.paymentStatus],
+                    ["Pass Status", pass.passStatus]
+                ];
+
+                fields.forEach(([label, value]) => {
+                    const p = document.createElement("p");
+                    const strong = document.createElement("strong");
+                    strong.textContent = label + ": ";
+                    p.appendChild(strong);
+                    p.appendChild(document.createTextNode(
+                        value == null || value === "" ? "Not provided" : value
+                    ));
+                    details.appendChild(p);
+                });
+
+                const status = document.createElement("p");
+                status.className =
+                    String(pass.passStatus).toUpperCase() === "ACTIVE"
+                        ? "status" : "inactive";
+                status.textContent = "Pass: " + (pass.passStatus || "Unknown");
+                details.appendChild(status);
+
+                card.appendChild(details);
+
+                if (pass.qrCode) {
+                    const img = document.createElement("img");
+                    img.className = "qr";
+                    img.alt = "QR code for " + (pass.passNumber || "bus pass");
+
+                    if (pass.qrCode.startsWith("data:image/")) {
+                        img.src = pass.qrCode;
+                    } else {
+                        img.src = "data:image/png;base64," + pass.qrCode;
+                    }
+
+                    img.onerror = () => {
+                        img.alt = "QR code could not be displayed";
+                    };
+
+                    card.appendChild(img);
+                } else {
+                    const noQR = document.createElement("p");
+                    noQR.textContent = "QR code not available";
+                    card.appendChild(noQR);
+                }
+
+                passList.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error(error);
+            passList.textContent =
+                "Unable to load bus passes. Check that the backend is running.";
+        }
+    }
+
+    loadPasses();
+</script>
+
+</body>
+</html>
